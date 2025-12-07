@@ -34,8 +34,8 @@ app.use("/api/auth", authRouter);
 app.use(
   cors({
     origin: [
-      "http://localhost:3000", // Frontend on port 3000
-      "http://localhost:5173", // Vite default (backup)
+      "http://localhost:5173", // Frontend on port 3000
+      "http://localhost:3000", // Vite default (backup)
       // "http://localhost:4000", // CRA dev server (if you ever use it)
       // // add your deployed frontend URL here, e.g.:
       // // "https://bug-hunter-ten.vercel.app"

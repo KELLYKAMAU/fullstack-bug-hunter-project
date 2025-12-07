@@ -65,7 +65,7 @@ describe('Comprehensive Performance Tests', () => {
       vi.spyOn(userService, 'loginUser').mockResolvedValueOnce({
         message: 'Login successfull',
         token: 'token',
-        user: { userid: 1 },
+        user: { userid: 1, FN: 'Test', LN: 'User', email: 'test@example.com', role: 'user' },
       });
 
       const start = Date.now();

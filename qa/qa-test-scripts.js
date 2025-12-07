@@ -1,17 +1,8 @@
-/**
- * QA Test Scripts for Bug Tracking System
- * 
- * Usage:
- *   node qa-test-scripts.js
- * 
- * Requirements:
- *   npm install axios
- */
 
 const axios = require('axios');
 
 // Configuration
-const BASE_URL = process.env.API_BASE_URL || 'http://localhost:8081';
+const BASE_URL = process.env.API_BASE_URL || 'http://localhost:3000';
 const TEST_TIMEOUT = 10000; // 10 seconds
 
 // Test results tracker
@@ -92,7 +83,7 @@ async function testUserRegistration() {
 
 async function testUserLogin(email, password) {
     console.log('\n=== User Login Tests ===');
-    const result = await apiRequest('POST', '/login', {
+    const result = await apiRequest('POST', '/Userlogin', {
         email,
         password
     });

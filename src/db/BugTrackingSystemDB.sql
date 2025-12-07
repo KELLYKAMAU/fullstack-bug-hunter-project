@@ -13,9 +13,8 @@ CREATE TABLE Users (
 
 
 
--- ALTER TABLE Users
-
--- ADD CONSTRAINT role_user DEFAULT 'developer' FOR role_user;
+ALTER TABLE Users
+ADD CONSTRAINT role_user DEFAULT 'developer' FOR role_user;
 
 -- Sample data for Users table
 INSERT INTO Users (first_name, last_name, email, role_user, password_hash, created_at)
