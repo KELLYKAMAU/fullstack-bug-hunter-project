@@ -150,7 +150,11 @@ describe('project.service', () => {
     });
 
     it('throws when unauthorized', async () => {
-      (projectRepositories.getProjectById as any).mockResolvedValueOnce(baseProject);
+      // Project created_by is 10, but user trying to update is 999 with role 'user'
+      (projectRepositories.getProjectById as any).mockResolvedValueOnce({
+        ...baseProject,
+        created_by: 10, // Different from unauthorized user
+      });
       await expect(
         projectService.updateProject(
           1,
@@ -162,7 +166,11 @@ describe('project.service', () => {
 
     it('updates project when lead or admin', async () => {
       const updated = { ...baseProject, title: 'Updated' };
-      (projectRepositories.getProjectById as any).mockResolvedValue(baseProject);
+      // For lead: project created_by should match userid
+      (projectRepositories.getProjectById as any).mockResolvedValueOnce({
+        ...baseProject,
+        created_by: 10, // Matches authUserLead.userid
+      });
       (projectRepositories.updateProject as any).mockResolvedValueOnce([updated]);
 
       const resultLead = await projectService.updateProject(
@@ -174,6 +182,13 @@ describe('project.service', () => {
         message: 'Project updated successfully',
         project: updated,
       });
+
+      // For admin: reset mocks
+      (projectRepositories.getProjectById as any).mockResolvedValueOnce({
+        ...baseProject,
+        created_by: 10, // Can be any since admin
+      });
+      (projectRepositories.updateProject as any).mockResolvedValueOnce([updated]);
 
       const resultAdmin = await projectService.updateProject(
         1,

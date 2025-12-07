@@ -15,7 +15,8 @@
     "test:security": "playwright test tests/security",
     "test:all": "playwright test",
     "test:report": "playwright show-report",
-    "test:install": "playwright install"
+    "test:install": "playwright install",
+    "test:qa": "node qa/qa-test-scripts.js"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/mocha": "^10.0.10",
@@ -42,7 +44,9 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.0",
     "@types/react-router": "^5.1.20",
+    "axios": "^1.13.2",
     "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
     "create-vite": "^8.2.0",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",

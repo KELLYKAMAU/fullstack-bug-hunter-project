@@ -64,9 +64,9 @@ export const updateComment = async (
     .input("userid", commentData.userid)
     .input("content", commentData.content)
     .query(`
-      UPDATE comments 
-      SET bug_id = @bugid,
-          user_id = @userid,
+      UPDATE Comments 
+      SET bugid = @bugid,
+          userid = @userid,
           content = @content
       WHERE commentid = @id
     `);

@@ -3,16 +3,37 @@ import { BugsService } from '../../src/services/bugs.services';
 import { BugsRepository } from '../../src/Repositories/bugs.repository';
 import type { Bug } from '../../src/Types/bugs.types';
 
-vi.mock('../../src/Repositories/bugs.repository');
+// Mock the repository class
+vi.mock('../../src/Repositories/bugs.repository', () => {
+  return {
+    BugsRepository: vi.fn().mockImplementation(() => ({
+      create: vi.fn(),
+      getAllBugs: vi.fn(),
+      findById: vi.fn(),
+      findAllByProject: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    })),
+  };
+});
 
 describe('BugsService', () => {
   let service: BugsService;
-  let repoMock: vi.Mocked<BugsRepository>;
+  let mockRepo: {
+    create: ReturnType<typeof vi.fn>;
+    getAllBugs: ReturnType<typeof vi.fn>;
+    findById: ReturnType<typeof vi.fn>;
+    findAllByProject: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // Create a new service instance which will use the mocked repository
     service = new BugsService();
-    repoMock = new BugsRepository() as unknown as vi.Mocked<BugsRepository>;
+    // Get the mock instance from the service's private repo
+    mockRepo = (service as any).repo as any;
   });
 
   afterEach(() => {
@@ -45,15 +66,13 @@ describe('BugsService', () => {
     });
 
     it('sets defaults and calls repository.create', async () => {
-      const createSpy = vi
-        .spyOn(BugsRepository.prototype, 'create')
-        .mockResolvedValueOnce([{ bugid: 1 }] as any);
+      mockRepo.create.mockResolvedValueOnce([{ bugid: 1 }] as any);
 
       const payload = makeBug({ status: undefined as any, severity: undefined as any });
       const result = await service.createBug(payload);
 
-      expect(createSpy).toHaveBeenCalledTimes(1);
-      const arg = createSpy.mock.calls[0][0] as Bug;
+      expect(mockRepo.create).toHaveBeenCalledTimes(1);
+      const arg = mockRepo.create.mock.calls[0][0] as Bug;
       expect(arg.status).toBe('open');
       expect(arg.severity).toBe('low');
       expect(arg.created_at).toBeInstanceOf(Date);
@@ -65,7 +84,7 @@ describe('BugsService', () => {
   describe('getAllBugs', () => {
     it('returns bugs from repository', async () => {
       const sample: Bug[] = [makeBug({ bugid: 1 })];
-      vi.spyOn(BugsRepository.prototype, 'getAllBugs').mockResolvedValueOnce(sample);
+      mockRepo.getAllBugs.mockResolvedValueOnce(sample);
 
       const result = await service.getAllBugs();
       expect(result).toEqual(sample);
@@ -78,13 +97,13 @@ describe('BugsService', () => {
     });
 
     it('throws when bug is not found', async () => {
-      vi.spyOn(BugsRepository.prototype, 'findById').mockResolvedValueOnce(null);
+      mockRepo.findById.mockResolvedValueOnce(null);
       await expect(service.getBug(1)).rejects.toThrow('Bug with ID 1 not found');
     });
 
     it('returns bug when found', async () => {
       const bug = makeBug({ bugid: 1 });
-      vi.spyOn(BugsRepository.prototype, 'findById').mockResolvedValueOnce(bug);
+      mockRepo.findById.mockResolvedValueOnce(bug);
       const result = await service.getBug(1);
       expect(result).toEqual(bug);
     });
@@ -96,13 +115,13 @@ describe('BugsService', () => {
     });
 
     it('throws when no bugs for project', async () => {
-      vi.spyOn(BugsRepository.prototype, 'findAllByProject').mockResolvedValueOnce([]);
+      mockRepo.findAllByProject.mockResolvedValueOnce([]);
       await expect(service.listByProject(1)).rejects.toThrow('No bugs found for project ID 1');
     });
 
     it('returns bugs when found', async () => {
       const bugs = [makeBug({ bugid: 1 })];
-      vi.spyOn(BugsRepository.prototype, 'findAllByProject').mockResolvedValueOnce(bugs);
+      mockRepo.findAllByProject.mockResolvedValueOnce(bugs);
       const result = await service.listByProject(1);
       expect(result).toEqual(bugs);
     });
@@ -120,13 +139,11 @@ describe('BugsService', () => {
     });
 
     it('calls repository.update for valid data', async () => {
-      const updateSpy = vi
-        .spyOn(BugsRepository.prototype, 'update')
-        .mockResolvedValueOnce(undefined);
+      mockRepo.update.mockResolvedValueOnce(undefined);
 
       await service.updateBug(1, { status: 'resolved' });
 
-      expect(updateSpy).toHaveBeenCalledWith(1, { status: 'resolved' });
+      expect(mockRepo.update).toHaveBeenCalledWith(1, { status: 'resolved' });
     });
   });
 
@@ -136,22 +153,18 @@ describe('BugsService', () => {
     });
 
     it('throws when bug does not exist', async () => {
-      vi.spyOn(BugsRepository.prototype, 'findById').mockResolvedValueOnce(null);
+      mockRepo.findById.mockResolvedValueOnce(null);
       await expect(service.deleteBug(1)).rejects.toThrow(
         'Cannot delete — Bug with ID 1 does not exist',
       );
     });
 
     it('calls delete when bug exists', async () => {
-      vi.spyOn(BugsRepository.prototype, 'findById').mockResolvedValueOnce(
-        makeBug({ bugid: 1 }),
-      );
-      const deleteSpy = vi
-        .spyOn(BugsRepository.prototype, 'delete')
-        .mockResolvedValueOnce(undefined);
+      mockRepo.findById.mockResolvedValueOnce(makeBug({ bugid: 1 }));
+      mockRepo.delete.mockResolvedValueOnce(undefined);
 
       await service.deleteBug(1);
-      expect(deleteSpy).toHaveBeenCalledWith(1);
+      expect(mockRepo.delete).toHaveBeenCalledWith(1);
     });
   });
 });

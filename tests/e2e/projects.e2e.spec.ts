@@ -11,7 +11,7 @@ test.describe('Projects E2E Tests', () => {
   test.beforeAll(async ({ request }) => {
     // Create admin user
     const adminEmail = `admin_${Date.now()}@example.com`;
-    await request.post(`${BASE_URL}/register`, {
+    await request.post(`${BASE_URL}/users`, {
       data: {
         first_name: 'Admin',
         last_name: 'User',
@@ -29,7 +29,7 @@ test.describe('Projects E2E Tests', () => {
 
     // Create developer user
     const devEmail = `dev_${Date.now()}@example.com`;
-    await request.post(`${BASE_URL}/register`, {
+    await request.post(`${BASE_URL}/users`, {
       data: {
         first_name: 'Dev',
         last_name: 'User',
@@ -47,7 +47,7 @@ test.describe('Projects E2E Tests', () => {
 
     // Create tester user
     const testerEmail = `tester_${Date.now()}@example.com`;
-    await request.post(`${BASE_URL}/register`, {
+    await request.post(`${BASE_URL}/users`, {
       data: {
         first_name: 'Tester',
         last_name: 'User',
@@ -204,5 +204,6 @@ test.describe('Projects E2E Tests', () => {
     expect(getResponse.status()).toBe(404);
   });
 });
+
 
 

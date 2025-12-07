@@ -10,7 +10,9 @@ export class BugsController {
     try {
       const payload = req.body;
       const result = await service.createBug(payload);
-      return res.status(201).json( {message: 'Bug created successfully' });
+      // Service returns array with bug object, extract the first one
+      const createdBug = Array.isArray(result) && result.length > 0 ? result[0] : result;
+      return res.status(201).json(createdBug || { message: 'Bug created successfully' });
     } catch (error: any) {
       console.error('Error creating bug:', error.message);
       return res.status(400).json({ error: error.message || 'Failed to create bug' });
@@ -50,7 +52,7 @@ export class BugsController {
   // 🟢 Update bug by ID
   static async update(req: Request, res: Response) {
     try {
-      const bugid = parseInt(req.params.bugid);
+      const bugid = parseInt(req.params.id);
       if (isNaN(bugid)) throw new Error('Invalid bug ID');
 
       const updates = req.body;
@@ -86,9 +88,8 @@ export class BugsController {
       console.error('Error fetching all bugs:', error.message);
       return res.status(500).json({ error: error.message || 'Failed to retrieve bugs' });
     } 
-
-
-}    }
+  }
+}
 
 export function listbyProject(arg0: any, listbyProject: any) {
     BugsController.listByProject(arg0, listbyProject);
@@ -105,7 +106,7 @@ export function createBug(arg0: any, createBug: any) {
 }
 
 export function updateBug(arg0: any, updateBug: any) {
-    throw new Error('Function not implemented.');
+    BugsController.update(arg0, updateBug);
 }
 
 export function deleteBug(arg0: any, deleteBug: any) {

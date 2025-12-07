@@ -33,12 +33,27 @@ export const getUserById = async (req: Request, res: Response) => {
 
 //create new user
 export const createUser = async (req: Request, res:Response) => {
-    const user = req.body;
     try {
-        const result = await userService.createUser(user);
+        const { password, confirmPassword, ...userData } = req.body;
+        console.log(req.body)
+        
+        // Map password to password_hash and set default role if not provided
+        const newUser = {
+            ...userData,
+            password_hash: password || userData.password_hash,
+            role_user: userData.role_user,
+            // role_user: userData.role_user || 'developer',
+        };
+        console.log(newUser)
+        
+        const result = await userService.createUser(newUser as any);
         res.status(201).json(result);
     } catch (error: any) {
-        res.status(500).json({ error: error.message });
+        if (error.message === 'Email already exists') {
+            res.status(400).json({ error: error.message });
+        } else {
+            res.status(500).json({ error: error.message });
+        }
     }
 }
 
@@ -94,11 +109,11 @@ export const loginUser=async(req:Request,res:Response)=>{
     } catch (error:any) {
         if(error.message=='User not found'){
             res.status(400).json({message:'User not found'})
-        }else if(error.message=="Invalid Credentials"){
+        }else if (error.message=="Invalid Credentials"){
             res.status(404).json({message:'Invalid Credentilas'})
         }else{
             res.status(500).json({message:'Internal Server Error'})
-        }
+        } 
         
     }
 }

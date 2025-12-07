@@ -1,0 +1,98 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    BUG TRACKING SYSTEM - ENTITY RELATIONSHIP DIAGRAM
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                   USERS                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ PK │ userid                INT IDENTITY(1,1)                                │
+│    │ first_name            VARCHAR(50) NOT NULL                             │
+│    │ last_name             VARCHAR(50) NOT NULL                             │
+│    │ email                 VARCHAR(100) UNIQUE NOT NULL                     │
+│    │ role_user             VARCHAR(20) NOT NULL                             │
+│    │                       CHECK ('admin'|'developer'|'tester')             │
+│    │ password_hash         VARCHAR(255) NOT NULL                            │
+│    │ is_active             BIT DEFAULT 1                                    │
+│    │ created_at            DATETIME DEFAULT GETDATE()                       │
+│    │ updated_at            DATETIME DEFAULT GETDATE()                       │
+└────┼─────────────────────────────────────────────────────────────────────────┘
+     │
+     │ 1:N
+     ├──────────────────┐              ┌──────────────────┐
+     │                  │              │                  │
+     ▼                  ▼              ▼                  ▼
+┌─────────────────┐ ┌──────────┐  ┌──────────┐  ┌──────────────┐
+│   PROJECTS      │ │   BUGS   │  │ COMMENTS │  │ USERPROJECT  │
+├─────────────────┤ ├──────────┤  ├──────────┤  ├──────────────┤
+│ PK │ projectid  │ │ PK │ bugid│  │ PK │ cmt │  │ PK │ id      │
+│    │ title      │ │    │ title│  │    │ cnt │  │ FK │ project │
+│    │ description│ │ FK │ proj │  │ FK │ bug │  │ FK │ userid  │
+│    │ status     │ │ FK │ rptd │  │ FK │ usr │  │    │ role    │
+│ FK │ created_by │ │ FK │ asgn │  │    │ txt │  │    │ assign  │
+│    │ created_at │ │    │ sevr │  │    │ time│  └──────────────┘
+│    │ updated_at │ │    │ stat │  └──────────┘         ▲
+└─────────────────┘ │    │ dates│         ▲             │
+                    └──────────┘         │             │
+                         │               │             │
+                         │ 1:N           │ 1:N         │ N:M
+                         │               │             │
+                         └───────────────┴─────────────┘
+                                     (through UserProject)
+
+═══════════════════════════════════════════════════════════════════════════════
+                               RELATIONSHIPS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. USERS → PROJECTS (One-to-Many)
+   • Relationship: User creates projects
+   • Foreign Key: Projects.created_by → Users.userid
+   • Constraint: One user can create many projects
+
+2. USERS → BUGS (One-to-Many) - Reported By
+   • Relationship: User reports bugs
+   • Foreign Key: Bugs.reported_by → Users.userid
+   • Constraint: One user can report many bugs
+
+3. USERS → BUGS (One-to-Many) - Assigned To
+   • Relationship: User assigned to bugs
+   • Foreign Key: Bugs.assigned_to → Users.userid (nullable)
+   • Constraint: One user can be assigned to many bugs
+
+4. USERS → COMMENTS (One-to-Many)
+   • Relationship: User writes comments
+   • Foreign Key: Comments.userid → Users.userid
+   • Constraint: One user can write many comments
+
+5. PROJECTS → BUGS (One-to-Many)
+   • Relationship: Project contains bugs
+   • Foreign Key: Bugs.project_id → Projects.projectid
+   • Constraint: One project can have many bugs
+
+6. BUGS → COMMENTS (One-to-Many)
+   • Relationship: Bug has comments
+   • Foreign Key: Comments.bugid → Bugs.bugid
+   • Constraint: One bug can have many comments
+
+7. USERS ↔ PROJECTS (Many-to-Many)
+   • Relationship: Users are members of projects
+   • Junction Table: UserProject
+   • Foreign Keys: 
+     - UserProject.projectid → Projects.projectid
+     - UserProject.userid → Users.userid
+   • Constraint: Unique (projectid, userid) - one user per project role
+
+═══════════════════════════════════════════════════════════════════════════════
+                              DATA FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+Registration Flow:
+  User → Register → Login → Get Token → Access Resources
+
+Bug Workflow:
+  User → Create/Report Bug → Assign to Developer → Add Comments → Resolve
+
+Project Workflow:
+  Admin → Create Project → Add Team Members → Track Bugs → Manage Status
+
+═══════════════════════════════════════════════════════════════════════════════
+

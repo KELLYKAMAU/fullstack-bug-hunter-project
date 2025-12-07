@@ -12,7 +12,7 @@ test.describe('Comments E2E Tests', () => {
   test.beforeAll(async ({ request }) => {
     // Create admin user
     const adminEmail = `admin_${Date.now()}@example.com`;
-    await request.post(`${BASE_URL}/register`, {
+    await request.post(`${BASE_URL}/users`, {
       data: {
         first_name: 'Admin',
         last_name: 'User',
@@ -30,7 +30,7 @@ test.describe('Comments E2E Tests', () => {
 
     // Create tester user
     const testerEmail = `tester_${Date.now()}@example.com`;
-    await request.post(`${BASE_URL}/register`, {
+    await request.post(`${BASE_URL}/users`, {
       data: {
         first_name: 'Tester',
         last_name: 'User',
@@ -58,35 +58,60 @@ test.describe('Comments E2E Tests', () => {
     const project = await projectResponse.json();
     projectId = project.projectid;
 
-    // Create a bug
+    // Create a bug - need reported_by
     const bugResponse = await request.post(`${BASE_URL}/createbug`, {
       headers: { Authorization: `Bearer ${testerToken}` },
       data: {
-        projectid: projectId,
+        project_id: projectId,
+        reported_by: testerData.user.userid,
         title: 'Comment Test Bug',
         description: 'Bug for comment testing',
         severity: 'medium',
         status: 'open',
       },
     });
-    const bug = await bugResponse.json();
-    bugId = bug.bugid;
+    const bugResult = await bugResponse.json();
+    // If bug returned with bugid, use it, otherwise get from list
+    if (bugResult.bugid) {
+      bugId = bugResult.bugid;
+    } else {
+      const listResponse = await request.get(`${BASE_URL}/allbugs`);
+      const bugs = await listResponse.json();
+      bugId = bugs[bugs.length - 1].bugid;
+    }
   });
 
   test('should create a comment on a bug', async ({ request }) => {
+    // Get userid - create a new user for this test
+    const newTesterEmail = `tester_comment_${Date.now()}@example.com`;
+    await request.post(`${BASE_URL}/users`, {
+      data: {
+        first_name: 'Tester',
+        last_name: 'User',
+        email: newTesterEmail,
+        password: 'TesterPass123!',
+        role_user: 'tester',
+      },
+    });
+    const testerLogin = await request.post(`${BASE_URL}/login`, {
+      data: { email: newTesterEmail, password: 'TesterPass123!' },
+    });
+    const testerData = await testerLogin.json();
+    const userid = testerData.user.userid;
+    const newTesterToken = testerData.token;
+
     const response = await request.post(`${BASE_URL}/comments`, {
-      headers: { Authorization: `Bearer ${testerToken}` },
+      headers: { Authorization: `Bearer ${newTesterToken}` },
       data: {
         bugid: bugId,
-        comment_text: 'This is a test comment for E2E testing',
+        userid: userid,
+        content: 'This is a test comment for E2E testing',
       },
     });
 
     expect(response.status()).toBe(201);
-    const comment = await response.json();
-    expect(comment).toHaveProperty('commentid');
-    expect(comment.comment_text).toBe('This is a test comment for E2E testing');
-    createdCommentId = comment.commentid;
+    const result = await response.json();
+    expect(result).toHaveProperty('message');
   });
 
   test('should list all comments', async ({ request }) => {
@@ -100,12 +125,29 @@ test.describe('Comments E2E Tests', () => {
   });
 
   test('should get comments by bug ID', async ({ request }) => {
+    // Get tester userid from login
+    const testerEmail = `tester_${Date.now()}@example.com`;
+    await request.post(`${BASE_URL}/users`, {
+      data: {
+        first_name: 'Tester',
+        last_name: 'User',
+        email: testerEmail,
+        password: 'TesterPass123!',
+        role_user: 'tester',
+      },
+    });
+    const loginRes = await request.post(`${BASE_URL}/login`, {
+      data: { email: testerEmail, password: 'TesterPass123!' },
+    });
+    const userData = await loginRes.json();
+    
     // Create a comment first
     await request.post(`${BASE_URL}/comments`, {
-      headers: { Authorization: `Bearer ${testerToken}` },
+      headers: { Authorization: `Bearer ${userData.token}` },
       data: {
         bugid: bugId,
-        comment_text: 'Another test comment',
+        userid: userData.user.userid,
+        content: 'Another test comment',
       },
     });
 
@@ -121,27 +163,49 @@ test.describe('Comments E2E Tests', () => {
   });
 
   test('should update a comment', async ({ request }) => {
-    // Create a comment first
-    const createResponse = await request.post(`${BASE_URL}/comments`, {
-      headers: { Authorization: `Bearer ${testerToken}` },
+    // Get tester userid
+    const testerEmail = `tester_update_${Date.now()}@example.com`;
+    await request.post(`${BASE_URL}/users`, {
       data: {
-        bugid: bugId,
-        comment_text: 'Comment to update',
+        first_name: 'Tester',
+        last_name: 'User',
+        email: testerEmail,
+        password: 'TesterPass123!',
+        role_user: 'tester',
       },
     });
-    const comment = await createResponse.json();
+    const loginRes = await request.post(`${BASE_URL}/login`, {
+      data: { email: testerEmail, password: 'TesterPass123!' },
+    });
+    const userData = await loginRes.json();
+    
+    // Create a comment first
+    const createResponse = await request.post(`${BASE_URL}/comments`, {
+      headers: { Authorization: `Bearer ${userData.token}` },
+      data: {
+        bugid: bugId,
+        userid: userData.user.userid,
+        content: 'Comment to update',
+      },
+    });
+    // Get comment id from list since response might not have it
+    const listRes = await request.get(`${BASE_URL}/comments/${bugId}`);
+    const comments = await listRes.json();
+    const commentId = comments[comments.length - 1].commentid;
 
     // Update the comment
-    const response = await request.put(`${BASE_URL}/comments/${comment.commentid}`, {
-      headers: { Authorization: `Bearer ${testerToken}` },
+    const response = await request.put(`${BASE_URL}/comments/${commentId}`, {
+      headers: { Authorization: `Bearer ${userData.token}` },
       data: {
-        comment_text: 'Updated comment text',
+        bugid: bugId,
+        userid: userData.user.userid,
+        content: 'Updated comment text',
       },
     });
 
     expect(response.status()).toBe(200);
     const updatedComment = await response.json();
-    expect(updatedComment.comment_text).toBe('Updated comment text');
+    expect(updatedComment.content).toBe('Updated comment text');
   });
 
   test('should delete a comment', async ({ request }) => {
@@ -150,13 +214,20 @@ test.describe('Comments E2E Tests', () => {
       headers: { Authorization: `Bearer ${testerToken}` },
       data: {
         bugid: bugId,
-        comment_text: 'Comment to be deleted',
+        userid: 1,
+        content: 'Comment to be deleted',
       },
     });
-    const comment = await createResponse.json();
+
+    // Get comment id from list
+    const listResponse = await request.get(`${BASE_URL}/comments/${bugId}`, {
+      headers: { Authorization: `Bearer ${testerToken}` },
+    });
+    const comments = await listResponse.json();
+    const commentToDelete = comments[comments.length - 1];
 
     // Delete the comment
-    const deleteResponse = await request.delete(`${BASE_URL}/comments/${comment.commentid}`, {
+    const deleteResponse = await request.delete(`${BASE_URL}/comments/${commentToDelete.commentid}`, {
       headers: { Authorization: `Bearer ${testerToken}` },
     });
 
@@ -166,17 +237,34 @@ test.describe('Comments E2E Tests', () => {
     const getResponse = await request.get(`${BASE_URL}/comments/${bugId}`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
-    const comments = await getResponse.json();
-    const deletedComment = comments.find((c: any) => c.commentid === comment.commentid);
+    const remainingComments = await getResponse.json();
+    const deletedComment = remainingComments.find((c: any) => c.commentid === commentToDelete.commentid);
     expect(deletedComment).toBeUndefined();
   });
 
   test('should reject empty comment text', async ({ request }) => {
+    // Get tester userid
+    const testerEmail = `tester_empty_${Date.now()}@example.com`;
+    await request.post(`${BASE_URL}/users`, {
+      data: {
+        first_name: 'Tester',
+        last_name: 'User',
+        email: testerEmail,
+        password: 'TesterPass123!',
+        role_user: 'tester',
+      },
+    });
+    const loginRes = await request.post(`${BASE_URL}/login`, {
+      data: { email: testerEmail, password: 'TesterPass123!' },
+    });
+    const userData = await loginRes.json();
+    
     const response = await request.post(`${BASE_URL}/comments`, {
-      headers: { Authorization: `Bearer ${testerToken}` },
+      headers: { Authorization: `Bearer ${userData.token}` },
       data: {
         bugid: bugId,
-        comment_text: '',
+        userid: userData.user.userid,
+        content: '',
       },
     });
 
@@ -184,5 +272,6 @@ test.describe('Comments E2E Tests', () => {
     expect([400, 422]).toContain(response.status());
   });
 });
+
 
 

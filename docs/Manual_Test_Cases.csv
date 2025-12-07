@@ -1,0 +1,215 @@
+Test Case ID,Test Case Name,Module,Priority,Pre-Conditions,Test Steps,Test Data,Expected Result,Actual Result,Status,Notes
+TC-001,User Registration with Valid Data,Authentication,High,"No user exists with test email","1. Navigate to Registration page
+2. Fill all required fields
+3. Click Register button","First Name: John
+Last Name: Doe
+Email: john.doe@test.com
+Password: TestPass123!
+Confirm Password: TestPass123!",User should be registered successfully and redirected to login page,,"Pass/Fail",
+TC-002,User Registration with Invalid Email,Authentication,High,"No user exists with test email","1. Navigate to Registration page
+2. Enter invalid email format
+3. Click Register button","First Name: John
+Last Name: Doe
+Email: invalidemail
+Password: TestPass123!",Validation error should be displayed for invalid email format,,"Pass/Fail",
+TC-003,User Registration with Mismatched Passwords,Authentication,High,No user exists,"1. Navigate to Registration page
+2. Enter different passwords
+3. Click Register button","Password: TestPass123!
+Confirm Password: DifferentPass123!",Validation error should be displayed for password mismatch,,"Pass/Fail",
+TC-004,User Login with Valid Credentials,Authentication,Critical,User is registered,"1. Navigate to Login page
+2. Enter valid email and password
+3. Click Login button","Email: valid@test.com
+Password: validpassword",User should be logged in and redirected to dashboard,,"Pass/Fail",
+TC-005,User Login with Invalid Credentials,Authentication,High,User exists,"1. Navigate to Login page
+2. Enter invalid credentials
+3. Click Login button","Email: valid@test.com
+Password: wrongpassword",Error message should be displayed for invalid credentials,,"Pass/Fail",
+TC-006,Create Bug with All Required Fields,Bugs Management,High,User is logged in and project exists,"1. Navigate to Bugs page
+2. Click Create Bug
+3. Fill all required fields
+4. Submit form","Title: Test Bug
+Description: This is a test bug
+Severity: High
+Status: Open
+Project: Select existing project",Bug should be created successfully and appear in bugs list,,"Pass/Fail",
+TC-007,Create Bug without Title,Bugs Management,High,User is logged in,"1. Navigate to Bugs page
+2. Try to create bug without title
+3. Submit form","Description: Test description
+Severity: Medium
+Project: Select project",Validation error should be displayed for missing title,,"Pass/Fail",
+TC-008,View All Bugs,Bugs Management,Medium,User is logged in,"1. Navigate to Bugs page
+2. View bugs list",None,All bugs should be displayed in a table format,,"Pass/Fail",
+TC-009,Edit Bug Status,Bugs Management,High,User is logged in and bug exists,"1. Navigate to Bugs page
+2. Click Edit on existing bug
+3. Change status
+4. Save changes","Status: Change from Open to In Progress",Bug status should be updated successfully,,"Pass/Fail",
+TC-010,Delete Bug,Bugs Management,High,User is logged in and bug exists,"1. Navigate to Bugs page
+2. Click Delete on a bug
+3. Confirm deletion",Bug ID: Select any bug,Bug should be deleted from the list,,"Pass/Fail",
+TC-011,Create Project with Valid Data,Projects Management,High,User is logged in as Admin,"1. Navigate to Projects page
+2. Fill project creation form
+3. Submit form","Title: New Project
+Description: Project description
+Status: Active",Project should be created successfully,,"Pass/Fail",
+TC-012,View All Projects,Projects Management,Medium,User is logged in,"1. Navigate to Projects page
+2. View projects list",None,All projects should be displayed in grid/list view,,"Pass/Fail",
+TC-013,Filter Bugs by Status,Bugs Management,Medium,User is logged in and bugs exist,"1. Navigate to Bugs page
+2. Apply status filter
+3. View filtered results","Status Filter: Open",Only bugs with Open status should be displayed,,"Pass/Fail",
+TC-014,Create Comment on Bug,Comments Management,High,User is logged in and bug exists,"1. Navigate to Comments page
+2. Select a bug
+3. Enter comment text
+4. Submit comment","Bug ID: Select existing bug
+Comment: This is a test comment",Comment should be created and displayed for the selected bug,,"Pass/Fail",
+TC-015,View Comments by Bug,Comments Management,Medium,User is logged in and comments exist,"1. Navigate to Comments page
+2. View comments for a specific bug",Bug ID: Select bug with comments,All comments for the selected bug should be displayed,,"Pass/Fail",
+TC-016,Edit Comment,Comments Management,High,User is logged in and comment exists,"1. Navigate to Comments page
+2. Click Edit on a comment
+3. Modify comment text
+4. Save changes","Comment ID: Select comment
+New Text: Updated comment text",Comment should be updated successfully,,"Pass/Fail",
+TC-017,Delete Comment,Comments Management,High,User is logged in and comment exists,"1. Navigate to Comments page
+2. Click Delete on a comment
+3. Confirm deletion",Comment ID: Select comment,Comment should be deleted successfully,,"Pass/Fail",
+TC-018,Admin Dashboard Stats Display,Admin Dashboard,Medium,Admin user is logged in,"1. Navigate to Admin Dashboard
+2. View statistics cards",None,Statistics for bugs, projects, and comments should be displayed correctly,,"Pass/Fail",
+TC-019,User Dashboard Stats Display,User Dashboard,Medium,User is logged in,"1. Navigate to User Dashboard
+2. View statistics",None,Relevant statistics should be displayed for the user,,"Pass/Fail",
+TC-020,Search Bugs by Title,Bugs Management,Medium,User is logged in and bugs exist,"1. Navigate to Bugs page
+2. Enter search term in search field
+3. View results","Search Term: Test",Bugs matching the search term should be displayed,,"Pass/Fail",
+TC-021,Sort Bugs by Severity,Bugs Management,Low,User is logged in and bugs exist,"1. Navigate to Bugs page
+2. Click on Severity column header to sort",None,Bugs should be sorted by severity in ascending/descending order,,"Pass/Fail",
+TC-022,Assign Bug to User,Bugs Management,High,User is logged in and bug exists,"1. Navigate to Bugs page
+2. Edit a bug
+3. Assign to a user
+4. Save changes","Bug ID: Select bug
+Assigned To: Select user",Bug should be assigned to the selected user,,"Pass/Fail",
+TC-023,View Bug Details,Bugs Management,Medium,User is logged in and bug exists,"1. Navigate to Bugs page
+2. Click on a bug to view details",Bug ID: Select any bug,Bug details including description, status, severity should be displayed,,"Pass/Fail",
+TC-024,Export Bugs List,Bugs Management,Low,User is logged in and bugs exist,"1. Navigate to Bugs page
+2. Click Export button",None,Bugs list should be exported in the selected format (CSV/Excel),,"Pass/Fail",
+TC-025,Change Password,User Profile,High,User is logged in,"1. Navigate to User Profile
+2. Click Change Password
+3. Enter old and new passwords
+4. Submit","Old Password: Current password
+New Password: NewPass123!
+Confirm: NewPass123!",Password should be changed successfully,,"Pass/Fail",
+TC-026,Update User Profile,User Profile,Medium,User is logged in,"1. Navigate to User Profile
+2. Edit profile information
+3. Save changes","First Name: Updated name
+Last Name: Updated last name",Profile information should be updated successfully,,"Pass/Fail",
+TC-027,Admin Create User,Admin Dashboard,Critical,Admin user is logged in,"1. Navigate to Admin Dashboard
+2. Go to Users section
+3. Click Create User
+4. Fill form and submit","First Name: New
+Last Name: User
+Email: newuser@test.com
+Role: Developer",New user should be created successfully,,"Pass/Fail",
+TC-028,Admin View All Users,Admin Dashboard,Medium,Admin user is logged in,"1. Navigate to Admin Dashboard
+2. Go to Users section",None,List of all users should be displayed,,"Pass/Fail",
+TC-029,Admin Delete User,Admin Dashboard,High,Admin user is logged in and user exists,"1. Navigate to Admin Dashboard
+2. Go to Users section
+3. Click Delete on a user
+4. Confirm deletion",User ID: Select user,User should be deleted from the system,,"Pass/Fail",
+TC-030,Admin Update User Role,Admin Dashboard,High,Admin user is logged in and user exists,"1. Navigate to Admin Dashboard
+2. Go to Users section
+3. Edit user
+4. Change role
+5. Save","User ID: Select user
+New Role: Admin",User role should be updated successfully,,"Pass/Fail",
+TC-031,API Health Check,API Integration,Medium,Backend server is running,"1. Send GET request to root endpoint
+2. Check response","Endpoint: GET /",Should return 200 status with server message,,"Pass/Fail",
+TC-032,API Create Bug,API Integration,High,Valid authentication token,"1. Send POST request to /createbug
+2. Include required fields
+3. Check response","Method: POST
+URL: /createbug
+Body: {title, description, severity, project_id}",Should return 201 status with created bug data,,"Pass/Fail",
+TC-033,API Get All Bugs,API Integration,Medium,Valid authentication token,"1. Send GET request to /allbugs
+2. Check response","Method: GET
+URL: /allbugs",Should return 200 status with array of bugs,,"Pass/Fail",
+TC-034,API Update Bug,API Integration,High,Valid authentication token and bug exists,"1. Send PUT request to /bugs/:id
+2. Include updated fields
+3. Check response","Method: PUT
+URL: /bugs/1
+Body: {status: 'resolved'}",Should return 200 status with updated bug data,,"Pass/Fail",
+TC-035,API Delete Bug,API Integration,High,Valid authentication token and bug exists,"1. Send DELETE request to /bugs/:id
+2. Check response","Method: DELETE
+URL: /bugs/1",Should return 200 status with success message,,"Pass/Fail",
+TC-036,API Create Comment,API Integration,High,Valid authentication token and bug exists,"1. Send POST request to /comments
+2. Include required fields
+3. Check response","Method: POST
+URL: /comments
+Body: {bugid, userid, content}",Should return 201 status with created comment,,"Pass/Fail",
+TC-037,API Get Comments by Bug,API Integration,Medium,Valid authentication token,"1. Send GET request to /comments/:bugid
+2. Check response","Method: GET
+URL: /comments/1",Should return 200 status with array of comments for the bug,,"Pass/Fail",
+TC-038,API Create Project,API Integration,High,Valid authentication token as Admin,"1. Send POST request to /projects
+2. Include required fields
+3. Check response","Method: POST
+URL: /projects
+Body: {title, description, status}",Should return 201 status with created project,,"Pass/Fail",
+TC-039,API Get All Projects,API Integration,Medium,Valid authentication token,"1. Send GET request to /projects
+2. Check response","Method: GET
+URL: /projects",Should return 200 status with array of projects,,"Pass/Fail",
+TC-040,Frontend-Backend Integration Test,Integration,Critical,"Both frontend and backend are running","1. Open frontend application
+2. Perform user registration
+3. Verify data in backend database",None,"User should be created in both frontend and backend database",,"Pass/Fail",
+TC-041,CORS Configuration Test,Integration,High,"Both frontend and backend are running on different ports","1. Open frontend
+2. Make API request
+3. Check browser console",None,"No CORS errors should appear in console",,"Pass/Fail",
+TC-042,Token Authentication Test,Authentication,High,User is logged in,"1. Open browser DevTools
+2. Make API request
+3. Check request headers",None,"Authorization header with Bearer token should be present",,"Pass/Fail",
+TC-043,Error Handling - 404,Error Handling,Medium,"Invalid endpoint requested","1. Send request to non-existent endpoint
+2. Check response","Endpoint: GET /nonexistent",Should return 404 status with appropriate error message,,"Pass/Fail",
+TC-044,Error Handling - 400,Error Handling,High,"Invalid data sent","1. Send request with missing required fields
+2. Check response","Method: POST /createbug
+Body: {title: ''}",Should return 400 status with validation error message,,"Pass/Fail",
+TC-045,Error Handling - 401,Error Handling,High,"No authentication token","1. Send request without token
+2. Check response","Method: GET /bugs
+Headers: No Authorization",Should return 401 status with unauthorized message,,"Pass/Fail",
+TC-046,Performance - Page Load Time,Performance,Medium,Application is running,"1. Open browser DevTools
+2. Navigate to dashboard
+3. Check load time",None,Page should load within 3 seconds,,"Pass/Fail",
+TC-047,Performance - API Response Time,Performance,Medium,Backend server is running,"1. Send API request
+2. Measure response time
+3. Check result",None,API should respond within 500ms,,"Pass/Fail",
+TC-048,Responsive Design - Mobile View,UI/UX,Medium,"Test on mobile device or browser dev tools","1. Resize browser to mobile size
+2. Navigate through application
+3. Check layout",Screen Size: 375x667 (iPhone),Application should be usable and properly formatted on mobile,,"Pass/Fail",
+TC-049,Responsive Design - Tablet View,UI/UX,Low,"Test on tablet or browser dev tools","1. Resize browser to tablet size
+2. Navigate through application
+3. Check layout",Screen Size: 768x1024 (iPad),Application should be properly formatted for tablet view,,"Pass/Fail",
+TC-050,Browser Compatibility - Chrome,Browser Compatibility,High,"Test on Chrome browser","1. Open application in Chrome
+2. Test all major features
+3. Check for errors",Browser: Chrome Latest,All features should work correctly in Chrome,,"Pass/Fail",
+TC-051,Browser Compatibility - Firefox,Browser Compatibility,Medium,"Test on Firefox browser","1. Open application in Firefox
+2. Test all major features
+3. Check for errors",Browser: Firefox Latest,All features should work correctly in Firefox,,"Pass/Fail",
+TC-052,Browser Compatibility - Edge,Browser Compatibility,Low,"Test on Edge browser","1. Open application in Edge
+2. Test all major features
+3. Check for errors",Browser: Edge Latest,All features should work correctly in Edge,,"Pass/Fail",
+TC-053,Data Validation - SQL Injection,Security,High,No special setup,"1. Enter SQL injection string in forms
+2. Submit form
+3. Check database","Input: ' OR '1'='1",Input should be sanitized and not execute SQL commands,,"Pass/Fail",
+TC-054,Data Validation - XSS Attack,Security,High,No special setup,"1. Enter XSS script in forms
+2. Submit form
+3. Check output","Input: <script>alert('XSS')</script>",Script should be sanitized and not execute,,"Pass/Fail",
+TC-055,Password Security,Security,Critical,"User registration","1. Register with weak password
+2. Check validation","Password: 123",System should reject weak passwords with validation message,,"Pass/Fail",
+TC-056,Session Management,Authentication,High,User is logged in,"1. Login to application
+2. Wait for session timeout
+3. Try to perform action",Timeout: Configured session duration,User should be logged out and redirected to login after timeout,,"Pass/Fail",
+TC-057,Concurrent User Access,Performance,Medium,"Multiple users logged in","1. Have multiple users logged in simultaneously
+2. Perform actions
+3. Check system behavior",Number of Users: 5,Application should handle concurrent users without issues,,"Pass/Fail",
+TC-058,Database Transaction Integrity,Database,High,"Multiple operations","1. Create bug and comment in sequence
+2. Check database state",None,"Both operations should complete successfully or both should fail (atomicity)",,"Pass/Fail",
+TC-059,File Upload (if applicable),File Management,Low,User is logged in,"1. Navigate to file upload feature
+2. Select file
+3. Upload
+4. Verify",File: Test image/file,File should be uploaded and stored correctly,,"Pass/Fail",
+TC-060,Notification System,Notifications,Medium,User is logged in,"1. Trigger an event (e.g., bug assigned)
+2. Check for notification",Event: Bug assignment,User should receive notification about the event,,"Pass/Fail",
+

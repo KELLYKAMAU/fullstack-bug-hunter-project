@@ -40,7 +40,7 @@ export class BugsRepository {
     const pool = await getPool();
     const result = await pool.request()
       .input('bug_id', mssql.Int, bug_id)
-      .query(`SELECT * FROM ${this.table} WHERE bug_id = @bug_id`);
+      .query(`SELECT * FROM ${this.table} WHERE bugid = @bug_id`);
     return result.recordset[0] ?? null;
   }
 
@@ -76,6 +76,6 @@ export class BugsRepository {
 
   async delete(bug_id: number): Promise<void> {
     const pool = await getPool();
-    await pool.request().input('bug_id', mssql.Int, bug_id).query(`DELETE FROM ${this.table} WHERE bug_id = @bug_id`);
+    await pool.request().input('bug_id', mssql.Int, bug_id).query(`DELETE FROM ${this.table} WHERE bugid = @bug_id`);
   }
 }
