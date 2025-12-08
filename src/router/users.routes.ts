@@ -7,7 +7,7 @@ const userRoutes = (app: Express) => {
     app.get("/users",userController.getUsers);
 
     // Get a specific user by ID
-    app.get("/users/:id", allRoles, userController.getUserById);
+    app.get("/users/:id",  userController.getUserById);
 
     // Create a new user
     app.post("/users",  userController.createUser);

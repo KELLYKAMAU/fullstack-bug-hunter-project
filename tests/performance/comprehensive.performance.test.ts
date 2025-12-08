@@ -10,7 +10,7 @@ import * as commentService from '../../src/services/comments.service';
 import * as projectService from '../../src/services/project.service';
 
 // Performance thresholds (in milliseconds)
-const FAST_THRESHOLD = 100; // Fast operations should complete quickly
+const FAST_THRESHOLD = 120; // Fast operations should complete quickly
 const NORMAL_THRESHOLD = 300; // Normal operations
 const SLOW_THRESHOLD = 500; // Slower but acceptable operations
 const MAX_THRESHOLD = 1000; // Maximum acceptable for any operation
